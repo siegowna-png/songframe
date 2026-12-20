@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SongFrame — Lyrics & BPM Structure Pad</title>
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --surface: #141419;
+      --surface-hover: #1b1b22;
+      --border: #25252f;
+      --text: #f4f4f6;
+      --muted: #8b8b9e;
+      --accent: #e4e4eb;
+      --danger: #e56b6f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 32px 16px 80px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    header span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 600px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #525268;
+    }
+
+    .bpm-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .bpm-row input {
+      width: 82px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .timer-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.4rem;
+      font-weight: 500;
+      min-width: 72px;
+      letter-spacing: 0.02em;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: #3f3f50;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0c0c0f;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+    }
+
+    button.active {
+      border-color: var(--accent);
+      background: #20202b;
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: transparent;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    button.danger:hover {
+      background: rgba(229, 107, 111, 0.1);
+    }
+
+    .add-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .add-bar select {
+      max-width: 170px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-header input.time-input {
+      width: 74px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 6px 8px;
+      color: var(--muted);
+    }
+
+    .section-header input.label-input {
+      font-weight: 500;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .section-actions button.icon-btn {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    textarea.lyrics-input {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.6;
+      font-size: 0.94rem;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+    }
+
+    .footer-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 36px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .status-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SongFrame</h1>
+      <span>Minimalist Lyrics &amp; BPM Organizer</span>
+    </header>
+
+    <section class="panel">
+      <div class="top-grid">
+        <div>
+          <label for="song-title">Track Title</label>
+          <input id="song-title" type="text" placeholder="Untitled Demo" />
+        </div>
+        <div>
+          <label for="bpm-input">Tempo (BPM)</label>
+          <div class="bpm-row">
+            <input id="bpm-input" type="number" min="40" max="240" value="100" />
+            <button id="tap-btn" type="button">Tap</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="bar-info" class="meta-hint">4/4 bar length: 2.40s</div>
+
+      <div class="controls-bar">
+        <div class="timer-group">
+          <div id="timer-display" class="timer-display">00:00</div>
+          <button id="timer-toggle" type="button">Start</button>
+          <button id="timer-reset" type="button">Reset</button>
+        </div>
+        <button id="metro-toggle" type="button">Metronome: Off</button>
+      </div>
+    </section>
+
+    <div class="add-bar">
+      <select id="section-preset">
+        <option value="Intro">Intro</option>
+        <option value="Verse">Verse</option>
+        <option value="Pre-Chorus">Pre-Chorus</option>
+        <option value="Chorus">Chorus</option>
+        <option value="Post-Chorus">Post-Chorus</option>
+        <option value="Bridge">Bridge</option>
+        <option value="Outro">Outro</option>
+      </select>
+      <button id="add-section-btn" class="primary" type="button">+ Add Section at Current Time</button>
+    </div>
+
+    <main id="sections-list"></main>
+
+    <div class="footer-actions">
+      <div class="footer-group">
+        <button id="copy-btn" type="button">Copy Sheet</button>
+        <button id="export-btn" type="button">Export .txt</button>
+      </div>
+      <div class="footer-group">
+        <span id="status-note" class="status-note">Saved locally</span>
+        <button id="clear-btn" class="danger" type="button">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "songframe_state_v1";
+
+    let state = {
+      title: "",
+      bpm: 100,
+      sections: [
+        { id: "sec-1", label: "Verse 1", time: "00:00", lyrics: "" }
+      ]
+    };
+
+    let elapsedMs = 0;
+    let timerInterval = null;
+    let timerStart = 0;
+
+    let tapTimes = [];
+
+    let audioCtx = null;
+    let metroInterval = null;
+    let metroRunning = false;
+    let beatCount = 0;
+
+    const songTitleEl = document.getElementById("song-title");
+    const bpmInputEl = document.getElementById("bpm-input");
+    const barInfoEl = document.getElementById("bar-info");
+    const tapBtnEl = document.getElementById("tap-btn");
+    const timerDisplayEl = document.getElementById("timer-display");
+    const timerToggleEl = document.getElementById("timer-toggle");
+    const timerResetEl = document.getElementById("timer-reset");
+    const metroToggleEl = document.getElementById("metro-toggle");
+    const sectionPresetEl = document.getElementById("section-preset");
+    const addSectionBtnEl = document.getElementById("add-section-btn");
+    const sectionsListEl = document.getElementById("sections-list");
+    const copyBtnEl = document.getElementById("copy-btn");
+    const exportBtnEl = document.getElementById("export-btn");
+    const clearBtnEl = document.getElementById("clear-btn");
+    const statusNoteEl = document.getElementById("status-note");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sections)) {
+            state = parsed;
+          }
+        }
+      } catch (_) {}
+      songTitleEl.value = state.title || "";
+      bpmInputEl.value = clampBpm(state.bpm || 100);
+      updateBarInfo();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashStatus("Saved locally");
+      } catch (_) {}
+    }
+
+    function flashStatus(msg) {
+      statusNoteEl.textContent = msg;
+    }
+
+    function clampBpm(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 100;
+      return Math.min(240, Math.max(40, Math.round(n)));
+    }
+
+    function updateBarInfo() {
+      const bpm = clampBpm(bpmInputEl.value);
+      const secPerBar = 240 / bpm;
+      const eightBars = secPerBar * 8;
+      barInfoEl.textContent = `4/4 bar length: ${secPerBar.toFixed(2)}s · 8 bars: ${eightBars.toFixed(1)}s`;
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplayEl.textContent = formatTime(elapsedMs);
+    }
+
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        elapsedMs = Date.now() - timerStart;
+        timerToggleEl.textContent = "Resume";
+        timerToggleEl.classList.remove("active");
+      } else {
+        timerStart = Date.now() - elapsedMs;
+        timerInterval = setInterval(() => {
+          elapsedMs = Date.now() - timerStart;
+          updateTimerDisplay();
+        }, 200);
+        timerToggleEl.textContent = "Pause";
+        timerToggleEl.classList.add("active");
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      elapsedMs = 0;
+      updateTimerDisplay();
+      timerToggleEl.textContent = "Start";
+      timerToggleEl.classList.remove("active");
+    }
+
+    function handleTap() {
+      const now = performance.now();
+      if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2500) {
+        tapTimes = [];
+      }
+      tapTimes.push(now);
+      if (tapTimes.length > 6) tapTimes.shift();
+
+      if (tapTimes.length >= 2) {
+        let sum = 0;
+        for (let i = 1; i < tapTimes.length; i++) {
+          sum += tapTimes[i] - tapTimes[i - 1];
+        }
+        const avgMs = sum / (tapTimes.length - 1);
+        const newBpm = clampBpm(60000 / avgMs);
+        bpmInputEl.value = newBpm;
+        state.bpm = newBpm;
+        updateBarInfo();
+        saveState();
+        if (metroRunning) restartMetronome();
+      }
+    }
+
+    function playClick(isDownbeat) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = isDownbeat ? 1050 : 720;
+      gain.gain.setValueAtTime(isDownbeat ? 0.25 : 0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.055);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.06);
+    }
+
+    function startMetronome() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      beatCount = 0;
+      const ms = 60000 / clampBpm(bpmInputEl.value);
+      playClick(true);
+      beatCount = 1;
+      metroInterval = setInterval(() => {
+        playClick(beatCount % 4 === 0);
+        beatCount++;
+      }, ms);
+      metroRunning = true;
+      metroToggleEl.textContent = "Metronome: On";
+      metroToggleEl.classList.add("active");
+    }
+
+    function stopMetronome() {
+      if (metroInterval) {
+        clearInterval(metroInterval);
+        metroInterval = null;
+      }
+      metroRunning = false;
+      metroToggleEl.textContent = "Metronome: Off";
+      metroToggleEl.classList.remove("active");
+    }
+
+    function restartMetronome() {
+      stopMetronome();
+      startMetronome();
+    }
+
+    function renderSections() {
+      sectionsListEl.innerHTML = "";
+
+      if (state.sections.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No sections yet. Pick a label above and add your first marker.";
+        sectionsListEl.appendChild(empty);
+        return;
+      }
+
+      state.sections.forEach((sec, idx) => {
+        const card = document.createElement("article");
+        card.className = "section-card";
+
+        const header = document.createElement("div");
+        header.className = "section-header";
+
+        const timeInput = document.createElement("input");
+        timeInput.type = "text";
+        timeInput.className = "time-input";
+        timeInput.value = sec.time;
+        timeInput.title = "Timestamp (MM:SS)";
+        timeInput.addEventListener("input", (e) => {
+          state.sections[idx].time = e.target.value;
+          saveState();
+        });
+
+        const labelInput = document.createElement("input");
+        labelInput.type = "text";
+        labelInput.className = "label-input";
+        labelInput.value = sec.label;
+        labelInput.placeholder = "Section name";
+        labelInput.addEventListener("input", (e) => {
+          state.sections[idx].label = e.target.value;
+          saveState();
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "section-actions";
+
+        const stampBtn = document.createElement("button");
+        stampBtn.type = "button";
+        stampBtn.className = "icon-btn";
+        stampBtn.textContent = "Stamp";
+        stampBtn.title = "Set timestamp to current timer";
+        stampBtn.addEventListener("click", () => {
+          state.sections[idx].time = formatTime(elapsedMs);
+          timeInput.value = state.sections[idx].time;
+          saveState();
+        });
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "icon-btn";
+        upBtn.textContent = "↑";
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener("click", () => {
+          const temp = state.sections[idx - 1];
+          state.sections[idx - 1] = state.sections[idx];
+          state.sections[idx] = temp;
+          saveState();
+          renderSections();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "icon-btn";
+        downBtn.textContent = "↓";
+        downBtn.disabled = idx === state.sections.length - 1;
+        downBtn.addEventListener("click", () => {
+          const temp = state.sections[idx + 1];
+          state.sections[idx + 1] = state.sections[idx];
+          state.sections[idx] = temp;
+          saveState();
+          renderSections();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", () => {
+          state.sections.splice(idx, 1);
+          saveState();
+          renderSections();
+        });
+
+        actions.append(stampBtn, upBtn, downBtn, delBtn);
+        header.append(timeInput, labelInput, actions);
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "lyrics-input";
+        textarea.placeholder = "Write lyrics or arrangement notes...";
+        textarea.value = sec.lyrics;
+        textarea.addEventListener("input", (e) => {
+          state.sections[idx].lyrics = e.target.value;
+          saveState();
+        });
+
+        card.append(header, textarea);
+        sectionsListEl.appendChild(card);
+      });
+    }
+
+    function buildPlainText() {
+      const title = (state.title || "Untitled Demo").trim();
+      const bpm = clampBpm(state.bpm || 100);
+      const lines = [`${title}`, `BPM: ${bpm}`, ""];
+
+      state.sections.forEach((sec) => {
+        const ts = sec.time ? `[${sec.time.trim()}] ` : "";
+        const lbl = (sec.label || "Section").trim();
+        lines.push(`${ts}${lbl}`);
+        if (sec.lyrics && sec.lyrics.trim()) {
+          lines.push(sec.lyrics.trim());
+        }
+        lines.push("");
+      });
+
+      return lines.join("\n").trim() + "\n";
+    }
+
+    songTitleEl.addEventListener("input", (e) => {
+      state.title = e.target.value;
+      saveState();
+    });
+
+    bpmInputEl.addEventListener("input", (e) => {
+      state.bpm = clampBpm(e.target.value);
+      updateBarInfo();
+      saveState();
+      if (metroRunning) restartMetronome();
+    });
+
+    tapBtnEl.addEventListener("click", handleTap);
+    timerToggleEl.addEventListener("click", toggleTimer);
+    timerResetEl.addEventListener("click", resetTimer);
+
+    metroToggleEl.addEventListener("click", () => {
+      if (metroRunning) stopMetronome();
+      else startMetronome();
+    });
+
+    addSectionBtnEl.addEventListener("click", () => {
+      const preset = sectionPresetEl.value;
+      state.sections.push({
+        id: `sec-${Date.now()}`,
+        label: preset,
+        time: formatTime(elapsedMs),
+        lyrics: ""
+      });
+      saveState();
+      renderSections();
+    });
+
+    copyBtnEl.addEventListener("click", async () => {
+      const text = buildPlainText();
+      try {
+        await navigator.clipboard.writeText(text);
+        flashStatus("Copied to clipboard");
+      } catch (_) {
+        flashStatus("Copy unavailable in this browser");
+      }
+    });
+
+    exportBtnEl.addEventListener("click", () => {
+      const text = buildPlainText();
+      const slug = (state.title || "lyrics-sheet")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug || "lyrics-sheet"}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      flashStatus("Exported .txt file");
+    });
+
+    clearBtnEl.addEventListener("click", () => {
+      if (!confirm("Clear all sections and track details?")) return;
+      state = {
+        title: "",
+        bpm: 100,
+        sections: [{ id: `sec-${Date.now()}`, label: "Verse 1", time: "00:00", lyrics: "" }]
+      };
+      songTitleEl.value = "";
+      bpmInputEl.value = 100;
+      updateBarInfo();
+      resetTimer();
+      saveState();
+      renderSections();
+    });
+
+    loadState();
+    renderSections();
+  </script>
+</body>
+</html>
